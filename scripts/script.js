@@ -1,12 +1,12 @@
 /*
   Name: Jordan Gevedon
   File Name: script.js
-  Date: 11/24/2026
+  Date: 11/25/2026
 */
 
 $(function () {
 
-  // Dice roller on the home page
+  // Dice roller (index.html)
   $(document).off("click.dice").on("click.dice", ".dice", function () {
     var sides = Number($(this).data("sides"));
     var roll = Math.floor(Math.random() * sides) + 1;
@@ -21,7 +21,7 @@ $(function () {
     $("#result").text(message);
   });
 
-  // Ability scores on the sheet page
+  // Ability scores (character.html)
   function clampScore(value) {
     var n = parseInt(value, 10);
     if (isNaN(n)) {
@@ -68,7 +68,7 @@ $(function () {
     });
   });
 
-  // Inventory on the sheet page
+  // Inventory (character.html)
   function updateWeight() {
     var total = 0;
     $("#inventory-body tr").each(function () {
@@ -100,13 +100,100 @@ $(function () {
 
   $(document).off("input.weight").on("input.weight", ".item-qty, .item-weight", updateWeight);
 
-  // Set the starting modifiers and weight when the sheet loads
+  // Saving the sheet (character.html)
+  var detailIds = ["sheet-name", "sheet-race", "sheet-class", "sheet-level"];
+
+  function saveSheet() {
+    var data = { details: {}, scores: [], items: [] };
+
+    detailIds.forEach(function (id) {
+      data.details[id] = $("#" + id).val();
+    });
+
+    $("#ability-table .score").each(function () {
+      data.scores.push($(this).val());
+    });
+
+    $("#inventory-body tr").each(function () {
+      data.items.push({
+        name: $(this).find(".item-name").val(),
+        qty: $(this).find(".item-qty").val(),
+        weight: $(this).find(".item-weight").val()
+      });
+    });
+
+    try {
+      localStorage.setItem("tavernSheet", JSON.stringify(data));
+      $("#save-status").text("Sheet saved at " + new Date().toLocaleTimeString() + ".");
+    } catch (error) {
+      $("#save-status").text("Saving is not available in this browser.");
+    }
+  }
+
+  function loadSheet() {
+    var data = null;
+    try {
+      data = JSON.parse(localStorage.getItem("tavernSheet"));
+    } catch (error) {
+      data = null;
+    }
+    if (!data) {
+      return;
+    }
+
+    detailIds.forEach(function (id) {
+      if (data.details && data.details[id] !== undefined) {
+        $("#" + id).val(data.details[id]);
+      }
+    });
+
+    $("#ability-table .score").each(function (i) {
+      if (data.scores && data.scores[i] !== undefined) {
+        $(this).val(data.scores[i]);
+      }
+    });
+
+    if (data.items && data.items.length > 0) {
+      $("#inventory-body").empty();
+      data.items.forEach(function (item) {
+        var $row = $(newItemRow());
+        $row.find(".item-name").val(item.name);
+        $row.find(".item-qty").val(item.qty);
+        $row.find(".item-weight").val(item.weight);
+        $("#inventory-body").append($row);
+      });
+    }
+  }
+
+  // Save a moment after any change so the new values are included
+  function queueSave() {
+    setTimeout(saveSheet, 0);
+  }
+
+  $(document).off("input.save change.save click.save").on("input.save change.save click.save", "#character-sheet input, #character-sheet button:not(#reset-sheet)", queueSave);
+
+  // Reset the sheet back to blank after asking first
+  $(document).off("click.resetsheet").on("click.resetsheet", "#reset-sheet", function () {
+    if (window.confirm("Reset the whole sheet? This cannot be undone.")) {
+      try {
+        localStorage.removeItem("tavernSheet");
+      } catch (error) {
+        // Nothing to clear if saving is not available
+      }
+      window.location.reload();
+    }
+  });
+
+  // Load the saved sheet and set the starting numbers when the page loads
+  if ($("#character-sheet").length) {
+    loadSheet();
+  }
   $("#ability-table tbody tr").each(function () {
     updateRow($(this));
   });
   updateWeight();
 
-  // Initiative tracker on the home page
+  // Initiative tracker (index.html)
   var turn = 0;
 
   function highlightTurn() {
@@ -134,7 +221,7 @@ $(function () {
     return Math.floor(Math.random() * 20) + 1;
   }
 
-  // Add a combatant, rolling a d20 if no initiative was typed
+  // Add a combatant and roll a d20 if no initiative was typed
   $(document).off("click.addcombatant").on("click.addcombatant", "#add-combatant", function () {
     var name = $.trim($("#init-name").val());
     var value = parseInt($("#init-value").val(), 10);
@@ -180,5 +267,107 @@ $(function () {
 
   if ($("#initiative-list").length) {
     highlightTurn();
+  }
+
+  // Notes (notes.html)
+  var notes = [];
+
+  function loadNotes() {
+    try {
+      notes = JSON.parse(localStorage.getItem("tavernNotes")) || [];
+    } catch (error) {
+      notes = [];
+    }
+  }
+
+  function saveNotes() {
+    try {
+      localStorage.setItem("tavernNotes", JSON.stringify(notes));
+    } catch (error) {
+      // Saving is not available so notes last until the page closes
+    }
+  }
+
+  function todayText() {
+    var d = new Date();
+    var mm = ("0" + (d.getMonth() + 1)).slice(-2);
+    var dd = ("0" + d.getDate()).slice(-2);
+    return mm + "/" + dd + "/" + d.getFullYear();
+  }
+
+  function renderNotes() {
+    var $list = $("#notes-list").empty();
+    $("#note-count").text(notes.length + (notes.length === 1 ? " note" : " notes") + " saved");
+
+    if (notes.length === 0) {
+      $list.append($("<p></p>").text("No notes yet. Write your first one above."));
+      return;
+    }
+
+    notes.forEach(function (note) {
+      var $card = $("<article></article>").addClass("note");
+      if (note.important) {
+        $card.addClass("important");
+      }
+      $card.append($("<h3></h3>").text(note.title));
+      $card.append($('<p class="note-meta"></p>').text(note.date + " | " + note.type + " | " + note.category));
+      if (note.important) {
+        $card.append($('<span class="note-tag"></span>').text("Important"));
+      }
+      if (note.followup) {
+        $card.append($('<span class="note-tag"></span>').text("Follow Up"));
+      }
+      $card.append($('<p class="note-text"></p>').text(note.text));
+      $card.append($('<button class="delete-note" aria-label="Delete note"></button>').attr("data-id", note.id).text("Delete"));
+      $list.append($card);
+    });
+  }
+
+  // Save a new note
+  $(document).off("submit.note").on("submit.note", "#note-form", function (event) {
+    event.preventDefault();
+    var title = $.trim($("#note-title").val());
+    var text = $.trim($("#note-text").val());
+    if (title === "" || text === "") {
+      return;
+    }
+    notes.unshift({
+      id: Date.now(),
+      title: title,
+      text: text,
+      type: $("input[name='note_type']:checked").val(),
+      category: $("#note-category").val(),
+      important: $("#tag-important").is(":checked"),
+      followup: $("#tag-followup").is(":checked"),
+      date: todayText()
+    });
+    saveNotes();
+    renderNotes();
+    this.reset();
+  });
+
+  // Delete one note
+  $(document).off("click.deletenote").on("click.deletenote", ".delete-note", function () {
+    var id = Number($(this).attr("data-id"));
+    notes = notes.filter(function (note) {
+      return note.id !== id;
+    });
+    saveNotes();
+    renderNotes();
+  });
+
+  // Clear every note after asking first
+  $(document).off("click.clearnotes").on("click.clearnotes", "#clear-notes", function () {
+    if (notes.length > 0 && window.confirm("Delete every note? This cannot be undone.")) {
+      notes = [];
+      saveNotes();
+      renderNotes();
+    }
+  });
+
+  // Show saved notes when the page loads
+  if ($("#note-form").length) {
+    loadNotes();
+    renderNotes();
   }
 });

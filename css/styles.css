@@ -1,7 +1,7 @@
 /*
   Name: Jordan Gevedon
   File Name: styles.css
-  Date: 11/24/2026
+  Date: 11/25/2026
 */
 
 @import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;700&family=EB+Garamond:wght@400;700&display=swap");
@@ -21,7 +21,7 @@ h1, h2, h3, a, legend {
   color: #f4c542;
 }
 
-h2, h3, legend, nav a, label, button, .welcome-btn {
+h2, h3, legend, nav a, label, button {
   font-family: "Cinzel", Georgia, serif;
 }
 
@@ -88,7 +88,7 @@ nav a:hover {
   transform: translateY(-3px);
 }
 
-/* Main sections */
+/* All Main sections */
 main > section {
   border: 3px solid #6b3fa0;
   border-radius: 14px;
@@ -111,7 +111,7 @@ main > section > p {
   color: #d8c8f5;
 }
 
-#dice-tray, #welcome {
+#dice-tray {
   text-align: center;
 }
 
@@ -125,7 +125,7 @@ main > section > p {
 }
 
 /* Buttons */
-button, .welcome-btn {
+button {
   background: linear-gradient(135deg, #6b3fa0, #8a55c9);
   color: #fff;
   border: none;
@@ -137,19 +137,14 @@ button, .welcome-btn {
   transition: transform 0.2s;
 }
 
-button:hover, .welcome-btn:hover {
+button:hover {
   transform: scale(1.1) rotate(-3deg);
 }
 
-.submit-btn, .welcome-btn {
+.submit-btn {
   background: linear-gradient(135deg, #f4c542, #ff9f1c);
   color: #1e1b2e;
   font-weight: bold;
-}
-
-.welcome-btn {
-  display: inline-block;
-  text-decoration: none;
 }
 
 .step {
@@ -160,12 +155,12 @@ button:hover, .welcome-btn:hover {
   border-radius: 50%;
 }
 
-.remove-btn, .remove-init {
+.remove-btn, .remove-init, .delete-note {
   margin: 0 0 0 0.75rem;
   background: #c0392b;
 }
 
-/* Dice tray (index.html)*/
+/* Dice tray (index.html) */
 .dice-row {
   display: flex;
   flex-wrap: wrap;
@@ -227,7 +222,7 @@ button:hover, .welcome-btn:hover {
   font-weight: bold;
 }
 
-/* Forms (signup.html, sheet.html) */
+/* Forms (character.html, notes.html) */
 form {
   max-width: 550px;
   margin: 1.5rem auto 0;
@@ -244,7 +239,7 @@ label {
   font-weight: bold;
 }
 
-input[type="text"], input[type="number"], select {
+input[type="text"], input[type="number"], select, textarea {
   font-family: inherit;
   width: 100%;
   padding: 0.5rem;
@@ -254,6 +249,11 @@ input[type="text"], input[type="number"], select {
   color: #eee;
   font-size: 1rem;
   box-sizing: border-box;
+}
+
+textarea {
+  min-height: 6rem;
+  resize: vertical;
 }
 
 input[type="radio"], input[type="checkbox"] {
@@ -276,7 +276,7 @@ fieldset label {
   text-align: center;
 }
 
-/* Tables (sheet.html) */
+/* Tables (character.html) */
 .table-wrap {
   overflow-x: auto;
 }
@@ -311,7 +311,7 @@ tbody tr:hover {
   background-color: #4a3f85;
 }
 
-/* Character sheet */
+/* Character sheet (character.html) */
 .sheet-details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -338,7 +338,63 @@ input.score {
   min-width: 80px;
 }
 
-/* Media page */
+#save-status {
+  font-size: 0.95rem;
+  font-style: italic;
+  color: #d8c8f5;
+}
+
+/* Notes (notes.html) */
+#notes-list {
+  max-width: 650px;
+  margin: 1.5rem auto 0;
+}
+
+.note {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  background-color: rgba(30, 27, 46, 0.7);
+  border: 1px solid #6b3fa0;
+  border-left: 5px solid #6b3fa0;
+  border-radius: 10px;
+  transition: transform 0.25s;
+}
+
+.note:hover {
+  transform: translateX(10px);
+}
+
+.note.important {
+  border-left-color: #f4c542;
+}
+
+.note h3 {
+  margin: 0 0 0.25rem;
+}
+
+.note-meta {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: #d8c8f5;
+}
+
+.note-tag {
+  display: inline-block;
+  margin: 0 0.4rem 0.5rem 0;
+  padding: 0.1rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #1e1b2e;
+  background-color: #f4c542;
+  border-radius: 20px;
+}
+
+.note-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Media (media.html) */
 audio, video {
   display: block;
   width: 100%;
@@ -351,7 +407,7 @@ audio, video {
   font-size: 0.95rem;
 }
 
-/* Links page */
+/* Links (links.html) */
 .link-list {
   list-style: none;
   padding: 0;
