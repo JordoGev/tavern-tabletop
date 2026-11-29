@@ -274,6 +274,7 @@ fieldset label {
 
 .form-actions, .sheet-actions {
   text-align: center;
+  margin-top: 1rem;
 }
 
 /* Tables (character.html) */
