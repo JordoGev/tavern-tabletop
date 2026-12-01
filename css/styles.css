@@ -1,7 +1,7 @@
 /*
   Name: Jordan Gevedon
   File Name: styles.css
-  Date: 11/25/2026
+  Date: 11/29/2026
 */
 
 @import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;700&family=EB+Garamond:wght@400;700&display=swap");
@@ -448,7 +448,7 @@ audio, video {
   color: #f4c542;
 }
 
-/* ADVANCED CSS >>>> Animation using keyframes */
+/* ADVANCED CSS >>>> Animation with keyframes */
 @keyframes glow {
   0%, 100% {
     box-shadow: 0 0 10px rgba(138, 85, 201, 0.4);

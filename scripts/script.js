@@ -1,12 +1,40 @@
 /*
   Name: Jordan Gevedon
   File Name: script.js
-  Date: 11/25/2026
+  Date: 12/01/2026
 */
 
 $(function () {
 
-  // Dice roller (index.html)
+  // >>Shared saving and loading (character.html and notes.html)
+  function saveData(key, data, label) {
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+      $("#save-status").text(label + " saved at " + new Date().toLocaleTimeString() + ".");
+      return true;
+    } catch (error) {
+      $("#save-status").text("Saving is not available in this browser.");
+      return false;
+    }
+  }
+
+  function loadData(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key));
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function clearData(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (error) {
+      // Nothing to clear if saving is not available
+    }
+  }
+
+  // >> Dice roller (index.html)
   $(document).off("click.dice").on("click.dice", ".dice", function () {
     var sides = Number($(this).data("sides"));
     var roll = Math.floor(Math.random() * sides) + 1;
@@ -21,7 +49,7 @@ $(function () {
     $("#result").text(message);
   });
 
-  // Ability scores (character.html)
+  // >> Ability scores (character.html)
   function clampScore(value) {
     var n = parseInt(value, 10);
     if (isNaN(n)) {
@@ -41,12 +69,12 @@ $(function () {
     $row.find(".mod").text(formatMod(score));
   }
 
-  // Typing a score updates its modifier
+  // Typing a score to update modifier
   $(document).off("input.score change.score").on("input.score change.score", ".score", function () {
     updateRow($(this).closest("tr"));
   });
 
-  // Plus and minus buttons raise or lower a score by one
+  // Plus and minus buttons to raise or lower a score by one
   $(document).off("click.step").on("click.step", ".step", function () {
     var $row = $(this).closest("tr");
     var change = $(this).hasClass("plus") ? 1 : -1;
@@ -55,7 +83,7 @@ $(function () {
     updateRow($row);
   });
 
-  // Roll four dice for each ability and drop the lowest
+  // Rolling four dice for each ability and drop the lowest
   $(document).off("click.roll").on("click.roll", "#roll-stats", function () {
     $("#ability-table tbody tr").each(function () {
       var dice = [];
@@ -68,7 +96,7 @@ $(function () {
     });
   });
 
-  // Inventory (character.html)
+  // >> Inventory (character.html)
   function updateWeight() {
     var total = 0;
     $("#inventory-body tr").each(function () {
@@ -122,21 +150,11 @@ $(function () {
       });
     });
 
-    try {
-      localStorage.setItem("tavernSheet", JSON.stringify(data));
-      $("#save-status").text("Sheet saved at " + new Date().toLocaleTimeString() + ".");
-    } catch (error) {
-      $("#save-status").text("Saving is not available in this browser.");
-    }
+    saveData("tavernSheet", data, "Sheet");
   }
 
   function loadSheet() {
-    var data = null;
-    try {
-      data = JSON.parse(localStorage.getItem("tavernSheet"));
-    } catch (error) {
-      data = null;
-    }
+    var data = loadData("tavernSheet");
     if (!data) {
       return;
     }
@@ -165,7 +183,7 @@ $(function () {
     }
   }
 
-  // Save a moment after any change so the new values are included
+  // Saving a moment after any change so the new values are included
   function queueSave() {
     setTimeout(saveSheet, 0);
   }
@@ -175,16 +193,12 @@ $(function () {
   // Reset the sheet back to blank after asking first
   $(document).off("click.resetsheet").on("click.resetsheet", "#reset-sheet", function () {
     if (window.confirm("Reset the whole sheet? This cannot be undone.")) {
-      try {
-        localStorage.removeItem("tavernSheet");
-      } catch (error) {
-        // Nothing to clear if saving is not available
-      }
+      clearData("tavernSheet");
       window.location.reload();
     }
   });
 
-  // Load the saved sheet and set the starting numbers when the page loads
+  // Loading the saved sheet and set the starting numbers when the page loads
   if ($("#character-sheet").length) {
     loadSheet();
   }
@@ -193,7 +207,7 @@ $(function () {
   });
   updateWeight();
 
-  // Initiative tracker (index.html)
+  // >> Initiative tracker (index.html)
   var turn = 0;
 
   function highlightTurn() {
@@ -221,7 +235,7 @@ $(function () {
     return Math.floor(Math.random() * 20) + 1;
   }
 
-  // Add a combatant and roll a d20 if no initiative was typed
+  // Adding a combatant and rolling a d20 if no initiative was typed
   $(document).off("click.addcombatant").on("click.addcombatant", "#add-combatant", function () {
     var name = $.trim($("#init-name").val());
     var value = parseInt($("#init-value").val(), 10);
@@ -243,7 +257,7 @@ $(function () {
     sortInitiative();
   });
 
-  // Roll a new d20 for everyone
+  // Rolling a new d20 for everyone
   $(document).off("click.rollinit").on("click.rollinit", "#roll-initiative", function () {
     $("#initiative-list li").each(function () {
       var value = rollD20();
@@ -253,13 +267,13 @@ $(function () {
     sortInitiative();
   });
 
-  // Move to the next turn
+  // Moving to the next turn
   $(document).off("click.nextturn").on("click.nextturn", "#next-turn", function () {
     turn++;
     highlightTurn();
   });
 
-  // Remove a combatant
+  // Removing a combatant
   $(document).off("click.removeinit").on("click.removeinit", ".remove-init", function () {
     $(this).closest("li").remove();
     highlightTurn();
@@ -269,23 +283,15 @@ $(function () {
     highlightTurn();
   }
 
-  // Notes (notes.html)
+  // >> Notes (notes.html)
   var notes = [];
 
   function loadNotes() {
-    try {
-      notes = JSON.parse(localStorage.getItem("tavernNotes")) || [];
-    } catch (error) {
-      notes = [];
-    }
+    notes = loadData("tavernNotes") || [];
   }
 
   function saveNotes() {
-    try {
-      localStorage.setItem("tavernNotes", JSON.stringify(notes));
-    } catch (error) {
-      // Saving is not available so notes last until the page closes
-    }
+    saveData("tavernNotes", notes, "Notes");
   }
 
   function todayText() {
@@ -323,7 +329,7 @@ $(function () {
     });
   }
 
-  // Save a new note
+  // Saving a new note
   $(document).off("submit.note").on("submit.note", "#note-form", function (event) {
     event.preventDefault();
     var title = $.trim($("#note-title").val());
@@ -346,7 +352,7 @@ $(function () {
     this.reset();
   });
 
-  // Delete one note
+  // Deleting one note
   $(document).off("click.deletenote").on("click.deletenote", ".delete-note", function () {
     var id = Number($(this).attr("data-id"));
     notes = notes.filter(function (note) {
@@ -356,7 +362,7 @@ $(function () {
     renderNotes();
   });
 
-  // Clear every note after asking first
+  // Clearing every note after asking first
   $(document).off("click.clearnotes").on("click.clearnotes", "#clear-notes", function () {
     if (notes.length > 0 && window.confirm("Delete every note? This cannot be undone.")) {
       notes = [];
@@ -365,7 +371,7 @@ $(function () {
     }
   });
 
-  // Show saved notes when the page loads
+  // Showing saved notes when the page loads
   if ($("#note-form").length) {
     loadNotes();
     renderNotes();
