@@ -1,7 +1,7 @@
 /*
   Name: Jordan Gevedon
   File Name: script.js
-  Date: 12/01/2026
+  Date: 11/30/2026
 */
 
 $(function () {
